@@ -24,7 +24,7 @@ test('no emoji anywhere on screen: every page in both spaces, every Settings tab
   };
   for (const sp of ['work', 'life']) {
     await page.goto(B + '/#today'); await expect(page.locator('#sync')).toBeVisible({ timeout: 10000 });
-    if (sp === 'life') { await page.locator('#side-head [data-act=space][data-s=life]').click(); await page.waitForTimeout(1500); }
+    if (sp === 'life') { await page.evaluate(() => document.querySelector('#side-head [data-act=space][data-s=life]').click()); await page.waitForTimeout(1500); }   // (no pointer: the Island can be over the switch, like December's snow offer)
     const routes = await page.evaluate(() => [...new Set([...document.querySelectorAll('a[href^="#"]')].map(a => a.getAttribute('href')).filter(h => /^#[a-z]/.test(h)))]);
     for (const r of routes) { await page.evaluate(h => { location.hash = h; }, r); await page.waitForTimeout(500); await scan(sp + ' ' + r); }
     await page.evaluate(() => document.querySelector('[data-act=settings]').click()); await page.waitForTimeout(500);

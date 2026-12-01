@@ -147,3 +147,10 @@ built-in plugins in `public/index.html` and push. It goes live on the next deplo
 tests): calling something that doesn't exist (`api.ui.toats`) or using a name defined nowhere fails the build. Editors
 that understand TypeScript (VS Code and others) use the same file for completion and hover help in plain .js plugins.
 
+
+## Diagrams (`window.CadenceDiagrams`, plugins/diagrams.js)
+Mermaid (vendor/mermaid, the module build: it loads on first use, and only the parts a diagram needs). Draw one in any
+element with `CadenceDiagrams.mount(el, mermaidSource, { title })`: it gets the zoom / fit / Expand box, the theme's
+colours, and redraws when the theme changes. `expand(source, title)` opens one large. `noteHtml(text)` turns notes into
+light formatting with ```mermaid blocks; `timelineOf(client)`, `mapOf(client)` and `weekOf()` return Mermaid source
+built from your tasks.
