@@ -1,6 +1,6 @@
 'use strict';
 /* "Check outside services" (user, 2026-11-19, from the app review): the button on Background work asks every outside
-   service THING uses once, at the same time, and says which answered and whether THING could read the answer. For
+   service Desk uses once, at the same time, and says which answered and whether Desk could read the answer. For
    the station playlists it runs the real readers, so a changed page shows up here instead of as a blank card.
    Services that need a key and have none say so instead of being asked. Nothing is saved; one check at a time. */
 const { safeFetch } = require('../lib/net');
@@ -10,8 +10,8 @@ const key = n => !!String(process.env[n] || '').trim();
 const json = buf => JSON.parse(buf.toString('utf8'));
 const text = buf => buf.toString('utf8');
 
-// each: id, name, what (what in THING uses it), url (or a function), needs (env key), read(body) → a short note, or
-// throws when THING can't read it
+// each: id, name, what (what in Desk uses it), url (or a function), needs (env key), read(body) → a short note, or
+// throws when Desk can't read it
 const CHECKS = [
   { id: 'tmdb', name: 'TMDB', what: 'Watch list: films and shows', needs: ['TMDB_API_KEY', 'TMDB_TOKEN'], url: () => { const k = String(process.env.TMDB_API_KEY || process.env.TMDB_TOKEN).trim(); return k.length > 60 ? { u: 'https://api.themoviedb.org/3/configuration', h: { Authorization: 'Bearer ' + k } } : { u: 'https://api.themoviedb.org/3/configuration?api_key=' + encodeURIComponent(k) }; }, read: b => { if (!json(b).images) throw new Error('key not accepted'); return 'key works'; } },
   { id: 'gamesdb', name: 'TheGamesDB', what: 'Watch list: games', needs: ['GAMESDB_API_KEY'], url: () => ({ u: 'https://api.thegamesdb.net/v1/Games/ByGameName?name=hades&apikey=' + encodeURIComponent(process.env.GAMESDB_API_KEY.trim()) }), read: b => { const j = json(b); if (j.code && j.code !== 200) throw new Error(j.status || 'key not accepted'); return 'key works'; } },
@@ -34,7 +34,7 @@ async function one(c) {
     const ms = Date.now() - t0;
     if (r.status && r.status >= 400) return { ...base, state: 'down', ms, note: `answered ${r.status}` };
     let note;
-    try { note = c.read(r.buf); } catch (e) { return { ...base, state: 'unreadable', ms, note: e.message || "THING couldn't read the answer" }; }
+    try { note = c.read(r.buf); } catch (e) { return { ...base, state: 'unreadable', ms, note: e.message || "Desk couldn't read the answer" }; }
     return { ...base, state: 'ok', ms, note: String(note || 'works').slice(0, 120) };
   } catch (e) {
     const m = String(e.message || e);

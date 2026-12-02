@@ -24,7 +24,7 @@ test('a phone on the plain address: the guide says what https unlocks, and that 
   await page.keyboard.press('Control+k'); await page.locator('#pal-in').fill('secure address'); await page.keyboard.press('Enter');
   const m = page.locator('#modal');
   await expect(m).toContainText('Set up this phone');
-  await expect(m).toContainText("isn't serving THING's secure address yet");
+  await expect(m).toContainText("isn't serving Desk's secure address yet");
 });
 
 test('sticky headers sit below the Island; the task circle answers a tap beside it', async ({ page }) => {

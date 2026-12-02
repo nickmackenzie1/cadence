@@ -12,7 +12,7 @@
       .isl{position:fixed;top:calc(10px + env(safe-area-inset-top));left:calc(276px + (100vw - 276px) / 2);transform:translateX(-50%);z-index:80;pointer-events:none}
       @media (max-width:900px){.isl{left:50%}}
       /* in the sidebar (2026-11-24, user: "the island should come from the sidebar … keep the island idea"; computers
-         only): at rest a pill in a slot under the THING header showing the time; a notice grows it to the right, out of
+         only): at rest a pill in a slot under the Desk header showing the time; a notice grows it to the right, out of
          the sidebar, to whatever size the notice needs, then it draws back in. Phones keep the top Island. */
       .isl-slot{height:30px;margin:0 0 12px;transition:height .75s cubic-bezier(.32,1.22,.42,1)}   /* grows with a tall notice: the sidebar below moves down rather than being covered (user, 2026-12-01) */
       @media (max-width:900px){.isl-slot{display:none}}
@@ -115,7 +115,7 @@
     G.pill = G.el.querySelector('.isl-pill');
     G.queue = []; G.lives = new Map(); G.cur = null; G.sync = 'ok'; G.badge = 0;
   }
-  // the sidebar slot: made under the THING header, and the Island pinned to it while there's a sidebar to sit in
+  // the sidebar slot: made under the Desk header, and the Island pinned to it while there's a sidebar to sit in
   const dockQ = matchMedia('(min-width: 901px)');
   function slot() {
     let s = document.querySelector('#side-head .isl-slot');

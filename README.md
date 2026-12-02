@@ -1,4 +1,4 @@
-# THING
+# Desk
 
 A personal, self-hosted everything-app that runs on a Synology NAS at home. It started as a to-do list and grew:
 two spaces (Work and Life), a music side built around KEXP and new-release radar, a watch list, 130-odd themes, and
@@ -16,7 +16,7 @@ a page you can blow up. Only reachable on the home network: nothing is exposed t
 - **Live sync** between every open tab and device, with the browser drawing from its own copy first so pages open
   instantly, even offline.
 - **On the phone:** a bottom tab bar, swipe a task right to finish it or left for tomorrow, and the share sheet sends
-  links and text straight into THING.
+  links and text straight into Desk.
 - **Meeting Mode**: capture action items for both sides, import Fireflies notes, send a formatted recap.
 - **Watch list**: films, shows (TMDB) and games (TheGamesDB) with posters, year and runtime; a shelf of what you've
   watched; and **Tonight**, which picks one thing that fits the time you have.
@@ -99,7 +99,7 @@ only this repository, **Contents: Read-only**, nothing else. Set a reminder befo
 **4. Run it once.** Select the task and click Run. A minute or two later, open `http://<nas-ip>:8484`.
 
 **5. Trust the certificate on each device (once).** The first deploy makes a private certificate authority on the NAS
-with [mkcert](https://github.com/FiloSottile/mkcert); THING then runs on `https://<nas-ip>:8443`, and the old address
+with [mkcert](https://github.com/FiloSottile/mkcert); Desk then runs on `https://<nas-ip>:8443`, and the old address
 redirects there. The CA's private key never leaves `.mkcert-ca/` on the NAS.
 - Get the CA from `http://<nas-ip>:8484/ca.crt`, or copy `certs/rootCA.pem` with File Station. Its fingerprint is in
   `deploy.log`.
@@ -139,7 +139,7 @@ and the container restarts with the change within 5 minutes. Everything below is
 | `POCKETCASTS_EMAIL`, `POCKETCASTS_PASSWORD` | Your Pocket Casts podcasts |
 | `HTTPS_PORT` | HTTPS port on the NAS (default 8443) |
 | `KEEP_BACKUPS` | Daily backups kept in `data/backups` (default 30) |
-| `QUIET_MS` | How long after you last used THING the quiet background jobs wait (default 2 minutes) |
+| `QUIET_MS` | How long after you last used Desk the quiet background jobs wait (default 2 minutes) |
 | `STORAGE=json` | Emergency fallback to the old JSON-file storage. Default: SQLite in `data/cadence.db` |
 
 Keys stay on the NAS. They're never committed and never sent to the browser.

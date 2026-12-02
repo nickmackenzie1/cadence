@@ -1,6 +1,6 @@
 {
-  "name": "THING",
-  "short_name": "THING",
+  "name": "Desk",
+  "short_name": "Desk",
   "description": "Tasks, meetings and follow-ups for client work",
   "start_url": "./",
   "display": "standalone",

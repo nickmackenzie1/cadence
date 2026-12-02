@@ -43,7 +43,7 @@
     wanted() { try { return localStorage.getItem(TILT_KEY) === '1'; } catch { return false; } },
     async set(on) {
       if (on && !window.isSecureContext) {   // iPhones only give motion to pages on a secure (https) address
-        try { window.CadenceIsland && window.CadenceIsland.toast('Tilt needs THING\'s secure address: open it with https:// (once its certificate is installed on this phone)'); } catch {}
+        try { window.CadenceIsland && window.CadenceIsland.toast('Tilt needs Desk\'s secure address: open it with https:// (once its certificate is installed on this phone)'); } catch {}
         on = false;
       } else if (on && typeof DeviceOrientationEvent.requestPermission === 'function') {
         try { if (await DeviceOrientationEvent.requestPermission() !== 'granted') on = false; } catch { on = false; }
@@ -168,7 +168,7 @@
 
   Cadence.registerPlugin({
     id: 'havoc', name: 'Havoc', version: '1.1.0', icon: '<path d="M12 2.5l2 5.5 5.5-1.5-3.8 4.5 4.8 3.5-5.8.8.8 5.7-3.5-3.8-3.5 3.8.8-5.7-5.8-.8 4.8-3.5L4.5 6.5 10 8z"/>', color: '#f76b15', category: 'Fun', tagline: 'Wreck the page with physics, or turn it into sand, fire and water',
-    description: 'Blow off steam: blast, melt or black-hole the THING page, or switch to Elements and burn, flood, freeze and bury it. Shift+H to unleash, Esc to restore.',
+    description: 'Blow off steam: blast, melt or black-hole the Desk page, or switch to Elements and burn, flood, freeze and bury it. Shift+H to unleash, Esc to restore.',
     setup(api) {
       api.commands.add({ title: 'Havoc: wreck this page', icon: 'bomb', hint: '⇧H', run: api => unleash(api) });
       api.commands.add({ title: 'Havoc: control it from this phone', icon: 'smartphone', run: api => controller(api) });

@@ -4,7 +4,10 @@ A self-hosted to-do app with Work and Life spaces, running in Docker on the user
 `docs/HANDOFF.md` has the user's rules and the open backlog. `docs/PLUGINS.md` covers the plugin and theme API.
 
 ## Rules (from the user, these override everything)
-- **No Tailscale. Never expose the NAS to the internet** (no port forwarding, DDNS, or Let's Encrypt HTTP challenge).
+- **No Tailscale, no port forwarding, no DDNS, no Let's Encrypt HTTP challenge.** The one way in from outside is
+  **Cloudflare Tunnel with Cloudflare Access in front** (user, 2026-12-02: "we are gonna allow internet access"): the NAS
+  dials out, nothing is opened on the router, and Access checks who you are before a request reaches Desk. Nothing else
+  may be reachable from the internet, and Desk keeps its own password as the fallback (`server/lib/house.js`).
 - **Secrets stay on the NAS only:** `.env`, `certs/`, `.mkcert-ca/`, `data/`. Never commit them or send them to the browser.
 - **Every push gets a new release number:** run `npm run bump` (or `npm run bump minor` for a big batch) before committing.
 - **Calm, anxiety-safe UI:** no alarming red, no countdown pressure, no badge counts. Use plain labels.

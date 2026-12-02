@@ -1,7 +1,7 @@
 /* Foil (2026-11-25, from holospot: github.com/dmitrykurash/holospot, MIT, with three.js, MIT; both in public/vendor).
    Real holographic foil, worked out per pixel by the kit (it bends light off a grooved surface, so colours shift as it
-   tilts). THING uses it three ways:
-   - the logo: THING's ring-and-dot mark stamped in foil on a dark paper square, in the sidebar. It tilts toward the
+   tilts). Desk uses it three ways:
+   - the logo: Desk's ring-and-dot mark stamped in foil on a dark paper square, in the sidebar. It tilts toward the
      pointer and only draws while something moves, so it costs nothing at rest.
    - the Foil theme (themes below): a foil sheet the kit renders once, used as a picture on the theme's accents.
    - Havoc: the same sheet colours the holo material (vendor/elements-core.js) and the shattering holo pane.
@@ -51,7 +51,7 @@
   }
 
   // the sidebar logo: a foil ring-and-dot on dark paper, leaning toward the pointer
-  // (a normal-size card, zoomed so the paper fills the square; CSS rounds it to THING's corners. The kit draws the stamp
+  // (a normal-size card, zoomed so the paper fills the square; CSS rounds it to Desk's corners. The kit draws the stamp
   // a frame or two after its artwork loads, and doesn't show it at all on a very small card.)
   const LOGO = () => ({ material: 'emboss', look: 'plain', widthMm: 60, heightMm: 60,
     settings: { 'emboss.logo': MARK, 'emboss.foil': 'concentric', 'emboss.width': 40, 'emboss.x': 31.5, 'emboss.y': 44,   /* the kit's centre of any card face */ 'emboss.height': 420,
@@ -131,8 +131,8 @@
   if (!window.Cadence) return;   // the sign-in page uses CadenceFoil on its own
   Cadence.registerPlugin({
     id: 'foil', name: 'Foil', version: '1.0.0', category: 'Appearance', spaces: ['work', 'life'],
-    tagline: 'Real holographic foil: the THING logo, a Foil theme, and holo in Havoc.',
-    description: 'The THING logo in the sidebar becomes foil that leans toward your pointer, there is a Foil theme, and Havoc gets a holo material. Drawn by holospot (MIT). Uses no power when nothing moves.',
+    tagline: 'Real holographic foil: the Desk logo, a Foil theme, and holo in Havoc.',
+    description: 'The Desk logo in the sidebar becomes foil that leans toward your pointer, there is a Foil theme, and Havoc gets a holo material. Drawn by holospot (MIT). Uses no power when nothing moves.',
     setup(api) {
       const css = document.createElement('style');
       css.textContent = `.brand .logo .foil-cv{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;z-index:2;pointer-events:none}
