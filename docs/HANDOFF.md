@@ -30,10 +30,10 @@ checking the code.
 - Music on the NAS: Navidrome (LAN-only, Subsonic API) or Cadence serving the folder itself.
 
 ## Next up (agreed)
-- Renamed THING (user, 2026-11-18/19): README, and every word on screen (title, home-screen name, sign-in page,
-  sidebar, notifications, messages, the ListenBrainz client name). Kept as cadence on purpose: code names
-  (window.Cadence, CadenceKit…), storage keys (cadence.*), the X-Cadence-Active header, the Docker container and
-  image (deploy.sh, health checks), the NAS folder and outbound User-Agents. Renaming those needs a migration.
+- Renamed Desk (user, 2026-12-02: "we need to update to desk and not thing"; it was THING from 2026-11-18): every word
+  on screen, the README, notifications, the sign-in page and home-screen name. Kept as cadence on purpose: code names
+  (window.Cadence, CadenceKit…), storage keys (cadence.*), the X-Cadence-Active header, the Docker container and image
+  (deploy.sh, health checks), the NAS folder. Renaming those needs a migration.
 
 ## Upkeep
 - Page weight: with everything on, `bundle.js` is ~2 MB: 610 KB gzipped, 460 KB as Brotli (served since 2026-11-18,
@@ -60,7 +60,11 @@ checking the code.
   - Deploys: done 2026-11-18. .dockerignore (an allow-list) stops every rebuild sending data/, .git and the cert
     folders to Docker (gigabytes of disk reads per release), and deploy.sh runs its builds under nice/ionice (each used
     only if it works on the NAS), then swaps the container at normal priority. Not done: releases only at quiet hours.
-  - Sync: measure the size of a full save; if it's big, move the JSON parse/stringify and the write off the main thread.
+  - Sync: measured 2026-12-02, nothing to move. Sync is per record (a save sends only what changed); the whole document
+    is only assembled for old tabs and the daily backup. With 5,000 tasks, 400 clients, 800 meetings (2.6 MB): a save
+    42 ms (with the day's backup), a new device's first sync 25 ms, the daily backup 21 ms, here; a few hundred ms at
+    most on the NAS, once a day. Status → Problems already logs requests over 2 s and stalls over 3 s.
+    `node scripts/bench-sync.js` measures again.
 
 ## Check from the NAS (the agent workspace can't reach these)
 - Amherst Island Radio's stream; the six blog feed addresses added in 0.8.0 (warnings in Sources).
@@ -774,9 +778,9 @@ The user picked, for THING: the foil logo, a Foil theme, and holo in Havoc. (CRA
   (checked here: key, audience, issuer, expiry) plus a key from the Hub signs you in without the password. It only adds
   a way in: anything less, or the Hub away with no remembered answer, falls back to the password. Desk says hello to
   the Hub with its version every 5 minutes. Tests: `tests/house.spec.mjs`.
-- **Decision for the user:** this file's rule says never expose the NAS to the internet. The House decided (2026-11-30)
-  that every room is reached through Cloudflare Tunnel + Access (no ports opened; the NAS dials out). Desk's code is
-  ready, but Desk stays LAN-only until the user changes that rule here; nothing was put behind Cloudflare.
+- Decided (user, 2026-12-02: "we are gonna allow internet access"): Desk may be reached through Cloudflare Tunnel +
+  Access, and only that way (CLAUDE.md rule updated). Still to do on the NAS: run cloudflared, add the Access app, and
+  put CF_ACCESS_* and HUB_* in .env. Keep APP_PASSWORD set: it's the fallback when the Hub or Access can't vouch.
 - The Hub and Cloudflare key addresses use plain `fetch`, not `safeFetch`: both come from `.env`, and the Hub is on the
   NAS itself, which `safeFetch` would refuse.
 - Behind the tunnel with HTTPS on, point the tunnel at `https://localhost:8443` (no TLS verify: it's the mkcert

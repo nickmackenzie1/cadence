@@ -85,9 +85,10 @@ test('meeting: capture, Fireflies import, review, commit', async ({ page }) => {
   await page.evaluate(() => { document.querySelector('#imp-ex').value = 'fireflies'; });
   await page.click('[data-act=imp-run]');
   await page.click('[data-act=m-review]'); await page.click('[data-act=m-commit]');
-  const s = await page.evaluate(() => JSON.parse(localStorage.getItem('cadence.v1')));
-  expect(s.meetings.length).toBe(1);
-  expect(s.tasks.some(t => t.owner === 'client' && /API credentials/.test(t.title))).toBe(true);
+  // the save lands a moment after Commit: wait for it rather than read once
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('cadence.v1') || '{}'));
+  await expect.poll(async () => ((await saved()).meetings || []).length).toBe(1);
+  expect((await saved()).tasks.some(t => t.owner === 'client' && /API credentials/.test(t.title))).toBe(true);
   expect(errs).toEqual([]);
 });
 
