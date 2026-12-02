@@ -14,7 +14,7 @@
       /* in the sidebar (2026-11-24, user: "the island should come from the sidebar … keep the island idea"; computers
          only): at rest a pill in a slot under the THING header showing the time; a notice grows it to the right, out of
          the sidebar, to whatever size the notice needs, then it draws back in. Phones keep the top Island. */
-      .isl-slot{height:30px;margin:0 0 12px}
+      .isl-slot{height:30px;margin:0 0 12px;transition:height .75s cubic-bezier(.32,1.22,.42,1)}   /* grows with a tall notice: the sidebar below moves down rather than being covered (user, 2026-12-01) */
       @media (max-width:900px){.isl-slot{display:none}}
       .isl.dock{transform:none}
       /* built into the sidebar (user: "it should look like a part of the sidebar, not sitting on top"): at rest it's a
@@ -154,7 +154,10 @@
     // at least a little past the sidebar edge so it shows
     const w = docked ? Math.min(innerWidth - G.dockL - 24, Math.max(G.dockW, view.minW || 0, size.w, G.cur ? G.edge + 56 : 0)) : Math.min(innerWidth - 40, Math.max(view.minW || 0, size.w)), h = Math.max(30, stack ? size.h : (view.h || 30));
     p.style.setProperty('--w', w + 'px'); p.style.setProperty('--h', h + 'px');
-    if (docked) { G.el.style.setProperty('--h', h + 'px'); G.el.style.setProperty('--w', w + 'px'); G.el.classList.toggle('out', w > G.edge + 4 || h > 34); }   // flowing out past the sidebar's edge
+    if (docked) { G.el.style.setProperty('--h', h + 'px'); G.el.style.setProperty('--w', w + 'px'); G.el.classList.toggle('out', w > G.edge + 4 || h > 34);   // flowing out past the sidebar's edge
+      // a notice taller than one line makes room: its slot grows, so the Work/Life switch and the rest move down
+      // instead of sitting under it (December's "Let it snow" offer covered the switch until it was answered)
+      const sl = slot(); if (sl) sl.style.height = h + 'px'; }
     p.classList.toggle('big', h > 34 || stack); p.classList.toggle('click', !!view.onClick);
     p.onclick = view.onClick ? (e => { if (!e.target.closest('button')) view.onClick(); }) : null;
     const old = p.querySelector('.isl-c:not(.leaving)');

@@ -29,3 +29,27 @@ test('a message shows even while a notice that stays up is on the Island, which 
   await expect(page.getByText('A pinned note').first()).toBeVisible();
   expect(errs).toEqual([]);
 });
+
+// user, 2026-12-01: December's "Let it snow" offer sat over the Work/Life switch until it was answered. A tall notice
+// in the sidebar now makes room: the switch moves down and can still be clicked.
+test('a tall notice in the sidebar moves the Work/Life switch down instead of covering it', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(B + '/#today'); await expect(page.locator('#sync')).toBeVisible({ timeout: 10000 });
+  await expect.poll(() => page.evaluate(() => !!window.CadenceIsland)).toBe(true);
+  const sw = page.locator('#side-head [data-act=space][data-s=life]');
+  const y0 = (await sw.boundingBox()).y;
+  await page.evaluate(() => { window.__tall = window.CadenceIsland.show({ title: 'Snow for December?', sub: 'Light snow on the page this month', sticky: true, key: 'test-tall', actions: [{ label: 'Let it snow', run() {} }, { label: 'Not now', run() {} }] }); });
+  await expect(page.getByText('Snow for December?').first()).toBeVisible({ timeout: 15000 });
+  await expect.poll(async () => (await sw.boundingBox()).y, { timeout: 5000 }).toBeGreaterThan(y0 + 20);
+  await page.waitForTimeout(900);   // the grow animation
+  // nothing on top of it: a real click lands
+  const b = await sw.boundingBox();
+  expect(await page.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); return !!(e && e.closest('[data-act=space]')); }, [b.x + b.width / 2, b.y + b.height / 2])).toBe(true);
+  await sw.click({ timeout: 3000 });
+  await expect(sw).toHaveAttribute('aria-selected', 'true');
+  await page.evaluate(() => window.__tall.dismiss());
+  // and whatever the Island shows next, it never overlaps the switch
+  await page.waitForTimeout(1200);
+  const gap = await page.evaluate(() => { const i = document.querySelector('.isl .isl-pill').getBoundingClientRect(), t = document.querySelector('#side-head [data-act=space]').getBoundingClientRect(); return t.top - i.bottom; });
+  expect(gap).toBeGreaterThanOrEqual(-1);
+});
