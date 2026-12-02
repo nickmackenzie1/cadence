@@ -9,6 +9,7 @@
 # - Changes to server.js / Dockerfile / docker-compose.yml trigger a rebuild
 # - Builds the new image first; if the build fails or the new version doesn't start, the old one keeps running
 # - Never touches data/; keeps your own lines in .env
+# - In the House (HUB_URL + HUB_KEY in .env), the Hub's Updates page decides which version runs
 set -eu
 export PATH="/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH"
 DIR="${CADENCE_DIR:-$(cd "$(dirname "$0")" && pwd)}"
@@ -21,6 +22,7 @@ fi
 trap 'rm -f "$CADENCE_DEPLOY_COPY"' EXIT
 REPO="${REPO:?set REPO=owner/name}"
 BRANCH="${BRANCH:-}"   # empty = follow `stable` (only commits that passed the tests), else main
+BRANCH_ASKED="$BRANCH"
 TOKEN="${TOKEN:-$(cat .deploy-token 2>/dev/null || true)}"
 LOG="$DIR/deploy.log"
 log(){ echo "$(date '+%F %T') $*" >> "$LOG"; }
@@ -105,6 +107,23 @@ g fetch -q origin "$BRANCH" || { log "fetch failed (check REPO/TOKEN)"; exit 1; 
 
 OLD="$(g rev-parse -q --verify HEAD 2>/dev/null || echo none)"
 NEW="$(g rev-parse "origin/$BRANCH")"
+# the House: with HUB_URL and HUB_KEY in .env (and no BRANCH given), the Hub's Updates page picks the version: follow
+# stable, go to or stay on one release tag, or stay put. Hub away: do what it said last time (.hub-plan), else stable.
+envv(){ grep -E "^$1=" .env 2>/dev/null | tail -n 1 | cut -d= -f2- | tr -d "\"'\r"; }
+HUB_URL="$(envv HUB_URL)"; HUB_KEY="$(envv HUB_KEY)"
+if [ -z "$BRANCH_ASKED" ] && [ -n "$HUB_URL" ] && [ -n "$HUB_KEY" ] && [ "$OLD" != none ]; then
+  ask(){ if command -v curl >/dev/null 2>&1; then curl -fsS -m 10 -H "Authorization: Bearer $HUB_KEY" "$HUB_URL/api/app/update"
+         else wget -qO- -T 10 --header="Authorization: Bearer $HUB_KEY" "$HUB_URL/api/app/update"; fi; }
+  if PLAN="$(ask 2>/dev/null)" && echo "$PLAN" | grep -q '"follow"'; then echo "$PLAN" > .hub-plan
+  else PLAN="$(cat .hub-plan 2>/dev/null || echo '{"follow":"stable"}')"; fi
+  case "$PLAN" in
+    *'"follow":"stay"'*) NEW="$OLD" ;;
+    *'"follow":"tag"'*)
+      TAG="$(echo "$PLAN" | sed -n 's/.*"tag":"\([A-Za-z0-9._-]*\)".*/\1/p')"
+      if [ -n "$TAG" ] && g fetch -q origin "refs/tags/$TAG:refs/tags/$TAG" 2>/dev/null; then NEW="$(g rev-parse "refs/tags/$TAG^{commit}")"
+      else NEW="$OLD"; log "the Hub asked for ${TAG:-a version} but GitHub doesn't have it; staying put"; fi ;;
+  esac
+fi
 # a commit that failed to build or start is not retried every 5 minutes; the next push is
 if [ "$NEW" = "$(cat .deploy-bad 2>/dev/null || true)" ]; then NEW="$OLD"; fi
 
