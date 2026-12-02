@@ -42,7 +42,8 @@ function basicOK(req) {
   if (ok) fails.delete(ip); else { const f = fails.get(ip), tag = sha(h); if (!f || f.last !== tag) { noteFail(ip); fails.get(ip).last = tag; } }
   return ok;
 }
-function authorized(req) { return !PASSWORD || !!session(req) || basicOK(req); }
+// req.house: Cloudflare's signed token plus a key from the Hub (lib/house.js), set before this is asked
+function authorized(req) { return !PASSWORD || !!req.house || !!session(req) || basicOK(req); }
 // brute-force guard: per address, doubling lockout after 5 misses (max 15 min)
 const fails = new Map();
 function lockedFor(ip) { const f = fails.get(ip); return f && f.until > Date.now() ? Math.ceil((f.until - Date.now()) / 1000) : 0; }

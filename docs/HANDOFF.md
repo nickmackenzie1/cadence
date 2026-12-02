@@ -767,3 +767,17 @@ The user picked, for THING: the foil logo, a Foil theme, and holo in Havoc. (CRA
   (words into letters); the pane's is shatterPane().
 - Also fixed: `.btn.pri` had no style outside one toolbar although ~40 plugins use it for main buttons; it now matches
   `.btn.primary` (core.css, both apps).
+
+## The House (2026-12-02)
+- THING is **Desk** in the House (the user's suite of rooms; the Hub repo is `lifesuite-hub`, its `docs/DESIGN.md` has
+  the names and the look). `server/lib/house.js`: when `CF_ACCESS_*` and `HUB_*` are set, Cloudflare's signed token
+  (checked here: key, audience, issuer, expiry) plus a key from the Hub signs you in without the password. It only adds
+  a way in: anything less, or the Hub away with no remembered answer, falls back to the password. Desk says hello to
+  the Hub with its version every 5 minutes. Tests: `tests/house.spec.mjs`.
+- **Decision for the user:** this file's rule says never expose the NAS to the internet. The House decided (2026-11-30)
+  that every room is reached through Cloudflare Tunnel + Access (no ports opened; the NAS dials out). Desk's code is
+  ready, but Desk stays LAN-only until the user changes that rule here; nothing was put behind Cloudflare.
+- The Hub and Cloudflare key addresses use plain `fetch`, not `safeFetch`: both come from `.env`, and the Hub is on the
+  NAS itself, which `safeFetch` would refuse.
+- Behind the tunnel with HTTPS on, point the tunnel at `https://localhost:8443` (no TLS verify: it's the mkcert
+  certificate), since the plain HTTP port only redirects.

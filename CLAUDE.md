@@ -10,6 +10,7 @@ A self-hosted to-do app with Work and Life spaces, running in Docker on the user
 - **Calm, anxiety-safe UI:** no alarming red, no countdown pressure, no badge counts. Use plain labels.
 - **No emoji in the UI.** Use Lucide icons via `api.ui.icon(name)`. To add icons: `node scripts/build-icons.mjs /tmp/lu/package <names>`.
 - **Themes:** the user lifted the theme rules (2026-11-18): any look, real logos, film and show themes. Claude itself still doesn't draw, copy or download copyrighted characters, stills, artwork or quotes, or redraw a logo; it shows logos from the brand's own site, credited free-licence photos (Wikimedia Commons) and images or sounds the user adds.
+- **Look:** Desk is a room in the House. Its default look follows `docs/DESIGN.md` and `design/tokens.css` in `nickmackenzie1/lifesuite-hub`, delivered as a theme (the House theme). Never rewrite `core.css`'s base styles to restyle, and never change or remove an existing theme.
 - When the user mentions an idea, add it to the bottom of `docs/HANDOFF.md`.
 
 ## Layout

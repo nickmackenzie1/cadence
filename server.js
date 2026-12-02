@@ -56,3 +56,5 @@ if (TLS) {
 
 // compress the bundles this NAS's browsers use, right away, so the first visit after a release gets the small copy
 setTimeout(() => { try { require('./server/lib/bundle').warm(); } catch {} }, 500).unref();
+// the House: tell the Hub Desk is up (lib/house.js; does nothing until CF_ACCESS_* and HUB_* are set)
+require('./server/lib/house').startHello();

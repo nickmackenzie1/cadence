@@ -48,6 +48,8 @@ async function handle(req, res) {
     // open tab's automatic checks, health checks or icons.
     if (req.headers['x-cadence-active'] || /^\/api\/(radio\/stream|podcasts\/stream)/.test(p) || (!p.startsWith('/api/') && /(^\/$|\.html$|\/bundle\.js$|^\/[^.]*$)/.test(url.pathname.replace(/^.*\//, '/')))) require('./lib/scheduler').touch();
     const ctx = { url, p, leaf };
+    // the House: Cloudflare's signature and a key from the Hub sign you in (adds a way in, never removes one)
+    await require('./lib/house').check(req);
     // routes that work before signing in
     if (await routes.auth(req, res, ctx) !== NEXT) return;
 

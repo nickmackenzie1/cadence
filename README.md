@@ -123,6 +123,7 @@ and the container restarts with the change within 5 minutes. Everything below is
 | Variable | What it does |
 |---|---|
 | `APP_USERNAME`, `APP_PASSWORD` | The sign-in page. Changing the password signs every device out |
+| `CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUD`, `HUB_URL`, `HUB_KEY` | The House (optional): Cloudflare's signed sign-in plus a key from the Hub opens Desk without the password. Only adds a way in; the password keeps working. Off when blank |
 | `TZ` | Time zone (e.g. `America/Toronto`) |
 | `ANTHROPIC_API_KEY` | AI features: task extraction, recaps, Radar write-ups (`ANTHROPIC_MODEL`, `ANTHROPIC_MODEL_QUICK` to override) |
 | `TMDB_API_KEY` | Film and TV posters for the Watch list and themes (v3 key or the longer read token) |
