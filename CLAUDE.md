@@ -29,6 +29,8 @@ Push to `main` → CI (Playwright) → if green, fast-forwarded to `stable` and 
 every 5 minutes. It test-builds first, rolls back if the new container isn't healthy, and recreates the container when
 `.env` is edited by hand. The container starts as root only to check permissions, then runs as `node` (`entrypoint.sh`).
 Check `deploy.log` on the NAS when something doesn't arrive.
+Each promotion to `stable` also publishes the image as `ghcr.io/nickmackenzie1/cadence:stable` (and `:v<version>`), for
+machines that pull instead of build (the TV box, via Arcane).
 
 ## Tests
 - `npm run typecheck` (seconds, runs first in CI): plugin API misuse and undefined names, via `types/cadence.d.ts`.
