@@ -4,10 +4,11 @@ A self-hosted to-do app with Work and Life spaces, running in Docker on the user
 `docs/HANDOFF.md` has the user's rules and the open backlog. `docs/PLUGINS.md` covers the plugin and theme API.
 
 ## Rules (from the user, these override everything)
-- **No Tailscale, no port forwarding, no DDNS, no Let's Encrypt HTTP challenge.** The one way in from outside is
-  **Cloudflare Tunnel with Cloudflare Access in front** (user, 2026-12-02: "we are gonna allow internet access"): the NAS
-  dials out, nothing is opened on the router, and Access checks who you are before a request reaches Desk. Nothing else
-  may be reachable from the internet, and Desk keeps its own password as the fallback (`server/lib/house.js`).
+- **No Tailscale, no Cloudflare, no Let's Encrypt HTTP challenge.** The one way in from outside is **our own WireGuard
+  VPN** (user, 2026-12-04; replaces the Cloudflare Tunnel + Access decision of 2026-12-02): wg-easy on the TV box, one
+  router port (UDP 51820) forwarded to it, the Synology's DDNS name for the address. Desk's own port is never forwarded
+  and nothing else may be reachable from the internet. Desk keeps its own password (`server/lib/house.js`); its
+  Cloudflare Access check is unused now.
 - **Secrets stay on the NAS only:** `.env`, `certs/`, `.mkcert-ca/`, `data/`. Never commit them or send them to the browser.
 - **Every push gets a new release number:** run `npm run bump` (or `npm run bump minor` for a big batch) before committing.
 - **Calm, anxiety-safe UI:** no alarming red, no countdown pressure, no badge counts. Use plain labels.
